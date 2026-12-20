@@ -1,0 +1,79 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dlareg's Eduverse ✨</title><style>
+*{box-sizing:border-box}body{font-family:'Segoe UI',Arial;background:linear-gradient(180deg,#4a00e0,#8e2de2);margin:0;padding:12px;padding-bottom:80px;color:#222}
+h1{text-align:center;color:white;text-shadow:0 2px 10px rgba(0,0,0,.3);font-size:26px}
+.subtitle{text-align:center;color:#e0d4ff;margin-top:-10px}
+.card{background:white;padding:16px;border-radius:20px;margin-bottom:14px;box-shadow:0 8px 25px rgba(0,0,0,.2)}
+input{width:100%;padding:13px;margin:6px 0;border:2px solid #eee;border-radius:12px;font-size:15px}input:focus{border-color:#4a00e0;outline:none}
+button{background:linear-gradient(90deg,#4a00e0,#8e2de2);color:white;border:none;padding:13px;width:100%;border-radius:12px;font-weight:bold;margin:5px 0;font-size:15px}
+button:active{transform:scale(.98)}
+.member{background:#f5f0ff;padding:12px;border-radius:14px;margin:7px 0;display:flex;justify-content:space-between;align-items:center}
+.avatar{width:42px;height:42px;background:linear-gradient(135deg,#4a00e0,#ff9800);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;flex-shrink:0}
+.msg{background:#eee7ff;padding:9px 12px;border-radius:16px;margin:7px 0;max-width:85%}
+.me{background:#4a00e0;color:white;margin-left:auto}
+.chatbox{height:300px;overflow-y:auto;background:#f9f7ff;padding:10px;border-radius:14px}
+.emoji{font-size:26px;cursor:pointer;padding:6px;display:inline-block}
+.emojiBox{display:none;background:#fff;border:1px solid #ddd;border-radius:14px;padding:8px;max-height:180px;overflow-y:auto}
+video{width:100%;border-radius:16px;background:black}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;padding:8px;box-shadow:0 -2px 15px rgba(0,0,0,.2);z-index:99}
+.nav button{margin:0 3px;font-size:13px;padding:10px 2px}.nav button.active{background:linear-gradient(90deg,#ff9800,#ff5722)}
+.badge{background:#00c853;color:white;font-size:11px;padding:3px 8px;border-radius:20px}
+.docCard{background:#1e293b;color:white;padding:12px;border-radius:14px;margin:8px 0}.docCard a{color:#38bdf8}
+.profileBox{background:linear-gradient(135deg,#4a00e0,#ff9800);color:white;padding:16px;border-radius:20px;margin-bottom:14px;text-align:center}
+</style></head><body>
+<h1>📚 Dlareg's Eduverse ✨</h1><p class="subtitle">Learn • Chat • Grow Together 🚀</p>
+<div class="nav"><button id="btn-home" class="active" onclick="showPage('home')">🏠 Home</button><button id="btn-group" onclick="showPage('group')">💬 Group</button><button id="btn-docs" onclick="showPage('docs')">📄 Docs</button><button id="btn-members" onclick="showPage('members')">👥 Members</button></div>
+
+<div id="page-home">
+<div id="profileCard" class="profileBox" style="display:none"><div style="font-size:45px">👤</div><b id="profileName" style="font-size:20px"></b><br><span id="profileUser"></span><br><span id="profilePhone"></span><br><span class="badge">✅ VERIFIED MEMBER</span></div>
+<div class="card"><h3>🔐 Member Login</h3><input id="fullName" placeholder="Full Name e.g. Gerald Dlareg"><input id="userName" placeholder="Username e.g. @gerald"><input id="phoneNum" type="tel" placeholder="Phone Number e.g. 0771234567"><button onclick="saveMe()">✅ Save Profile & Login</button><p id="meInfo"></p></div>
+<div class="card"><h3>👥 Members - Tap to Chat</h3><p style="font-size:13px;color:#666">Everyone who logged in appears here 🌍</p><div id="members">Loading members...</div></div>
+<div class="card" id="chatCard" style="display:none"><h3 id="chatWith">💬 Chat</h3><div class="chatbox" id="chatBox"></div><button onclick="toggleEmoji()" style="background:linear-gradient(90deg,#ff9800,#ff5722)">😀 Emojis</button><div id="emojiBox" class="emojiBox"><span class="emoji" onclick="addEmoji('😂')">😂</span><span class="emoji" onclick="addEmoji('😍')">😍</span><span class="emoji" onclick="addEmoji('😭')">😭</span><span class="emoji" onclick="addEmoji('😎')">😎</span><span class="emoji" onclick="addEmoji('🥰')">🥰</span><span class="emoji" onclick="addEmoji('🔥')">🔥</span><span class="emoji" onclick="addEmoji('📚')">📚</span><span class="emoji" onclick="addEmoji('🎓')">🎓</span><span class="emoji" onclick="sendSticker('🎉')">🎉</span><span class="emoji" onclick="sendSticker('👍')">👍</span></div><input id="msgInput" placeholder="Type message... 😀"><button onclick="sendMsg()">Send Message</button><label>📸 Send Photo <input type="file" accept="image/*" onchange="sendPhoto(event)"></label><button onclick="startAudio()" style="background:#00c853">🎤 Record Audio Note</button><button onclick="stopAudio()" style="background:#ff3d00">⏹ Stop & Send Audio</button></div>
+<div class="card"><h3>🎥 Video & 🔊 Audio Class</h3><video id="myVideo" autoplay muted playsinline></video><button onclick="startCamera()">📷 ON Camera + Mic</button><input id="roomName" value="Dlaregs-Eduverse-Class"><button onclick="joinCall()">🎥 Join VIDEO Call</button><button onclick="joinAudioCall()" style="background:linear-gradient(90deg,#00c853,#00e676)">🔊 Join AUDIO ONLY Call</button><div id="jitsiBox" style="height:350px;display:none"></div></div>
+<div class="card"><h3>📝 Add Note</h3><input id="title" placeholder="Title"><input id="link" placeholder="Drive Link for BIG files"><button onclick="addNote()">Add Note</button></div><input id="search" placeholder="🔍 Search notes..." onkeyup="showNotes()"><div id="list"></div>
+</div>
+
+<div id="page-group" style="display:none"><div class="card" style="background:linear-gradient(135deg,#4a00e0,#8e2de2);color:white"><h3 style="margin:0">💬 Eduverse Group Chat</h3><p>Everyone can see this! 🌍</p></div><div class="card"><div class="chatbox" id="groupBox" style="height:380px">No messages yet... be first! 🎉</div><input id="groupInput" placeholder="Message everyone..."><button onclick="sendGroupMsg()">Send to Group 🚀</button></div></div>
+
+<div id="page-docs" style="display:none"><div class="card"><h3>🔐 Admin Upload</h3><input id="docPw" type="password" placeholder="Admin Password"><input id="docTitle" placeholder="Doc Title"><input id="docFile" type="file"><button onclick="uploadDoc()">Upload Doc ⬆️</button><p id="docStatus"></p></div><h3 style="color:white">All Docs</h3><div id="docList">Loading...</div></div>
+
+<div id="page-members" style="display:none"><div class="card"><h3>👥 All Members <span id="memberCount" class="badge">0</span></h3><p style="font-size:13px;color:#666">Live from cloud — updates automatically when someone logs in!</p><div id="allMembers">Loading members from cloud... ⏳</div></div></div>
+
+<script src="https://meet.jit.si/external_api.js"></script>
+<script>
+function showPage(p){['home','group','docs','members'].forEach(x=>{document.getElementById('page-'+x).style.display=(x===p?'block':'none');document.getElementById('btn-'+x).classList.toggle('active',x===p)});window.scrollTo(0,0)}
+let me=localStorage.getItem('edu_me')||'';let myUser=localStorage.getItem('edu_user')||'';let myPhone=localStorage.getItem('edu_phone')||'';let cloudMembers=[];let currentChat='';let chats=JSON.parse(localStorage.getItem('edu_chats')||'{}');let recorder=null,audioChunks=[];
+function renderMembers(){let html=cloudMembers.map(m=>`<div class="member"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${(m.name||'?')[0].toUpperCase()}</div><div><b>${m.name}</b><br><small>${m.username} • 📞 ${m.phone}</small></div></div><button onclick="openChat('${m.name}')" style="width:auto;padding:8px 14px">Chat →</button></div>`).join('');document.getElementById('members').innerHTML=html||'No members yet. Be first to login!';document.getElementById('allMembers').innerHTML=cloudMembers.map(m=>`<div class="member"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${(m.name||'?')[0].toUpperCase()}</div><div><b>${m.name}</b><br><small>${m.username} • 📞 ${m.phone}</small></div></div><span class="badge">● Online</span></div>`).join('')||'No members yet.';document.getElementById('memberCount').innerText=cloudMembers.length}
+function saveMe(){let n=document.getElementById('fullName').value.trim();let u=document.getElementById('userName').value.trim();let ph=document.getElementById('phoneNum').value.trim();if(!n||!u||!ph) return alert('Fill Name + Username + Phone!');me=n;myUser=u;myPhone=ph;localStorage.setItem('edu_me',me);localStorage.setItem('edu_user',u);localStorage.setItem('edu_phone',ph);if(window.pushMember) window.pushMember({name:me,username:myUser,phone:myPhone});else setTimeout(()=>{if(window.pushMember) window.pushMember({name:me,username:myUser,phone:myPhone})},1500);showProfile();alert('Welcome '+me+' '+myUser+' 🎉 Everyone can now see you!')}
+function showProfile(){if(!me) return;document.getElementById('profileCard').style.display='block';document.getElementById('profileName').innerText=me;document.getElementById('profileUser').innerText=myUser;document.getElementById('profilePhone').innerText='📞 '+myPhone;document.getElementById('meInfo').innerText='✅ Logged in as '+me+' ('+myUser+')';document.getElementById('fullName').value=me;document.getElementById('userName').value=myUser;document.getElementById('phoneNum').value=myPhone}
+function chatKey(a,b){return [a,b].sort().join('_')}
+function openChat(o){if(!me) return alert('Login first!');currentChat=o;document.getElementById('chatCard').style.display='block';document.getElementById('chatWith').innerText='💬 Chat with '+o;showChat()}
+function showChat(){let a=chats[chatKey(me,currentChat)]||[];document.getElementById('chatBox').innerHTML=a.map(m=>`<div class="msg ${m.from==me?'me':''}"><b>${m.from} ${m.user||''}</b><br>${m.text||''}${m.img?`<br><img src="${m.img}" style="width:100%;border-radius:10px">`:''}${m.audio?`<br><audio controls src="${m.audio}"></audio>`:''}</div>`).join('')||'No messages yet'}
+function saveChat(m){let k=chatKey(me,currentChat);chats[k]=chats[k]||[];chats[k].push(m);localStorage.setItem('edu_chats',JSON.stringify(chats));showChat()}
+function sendMsg(){let t=document.getElementById('msgInput').value;if(!t) return;saveChat({from:me,user:myUser,text:t});document.getElementById('msgInput').value=''}
+function toggleEmoji(){let b=document.getElementById('emojiBox');b.style.display=b.style.display=='block'?'none':'block'}
+function addEmoji(e){document.getElementById('msgInput').value+=e;document.getElementById('msgInput').focus()}
+function sendSticker(s){saveChat({from:me,user:myUser,text:'<span style="font-size:40px">'+s+'</span>'})}
+function sendPhoto(e){let r=new FileReader();r.onload=()=>saveChat({from:me,user:myUser,img:r.result});r.readAsDataURL(e.target.files[0])}
+async function startCamera(){try{let s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});document.getElementById('myVideo').srcObject=s}catch(e){alert('Allow Camera + Mic!')}}
+function joinCall(){let room=document.getElementById('roomName').value;document.getElementById('jitsiBox').style.display='block';document.getElementById('jitsiBox').innerHTML='';new JitsiMeetExternalAPI('meet.jit.si',{roomName:room,parentNode:document.getElementById('jitsiBox'),width:'100%',height:350})}
+function joinAudioCall(){let room=document.getElementById('roomName').value;document.getElementById('jitsiBox').style.display='block';document.getElementById('jitsiBox').innerHTML='';new JitsiMeetExternalAPI('meet.jit.si',{roomName:room,parentNode:document.getElementById('jitsiBox'),width:'100%',height:350,configOverwrite:{startWithVideoMuted:true}});alert('🔊 AUDIO CALL Joined! Camera OFF, Mic ON')}
+async function startAudio(){let s=await navigator.mediaDevices.getUserMedia({audio:true});recorder=new MediaRecorder(s);audioChunks=[];recorder.ondataavailable=e=>audioChunks.push(e.data);recorder.onstop=()=>{let b=new Blob(audioChunks,{type:'audio/webm'});saveChat({from:me,user:myUser,audio:URL.createObjectURL(b),text:'🎤 Audio Note'})};recorder.start();alert('Recording...')}
+function stopAudio(){if(recorder) recorder.stop()}
+let notes=JSON.parse(localStorage.getItem('eduverse')||'[]');
+function addNote(){let t=document.getElementById('title').value;let l=document.getElementById('link').value;if(!t) return;notes.unshift({t,l});localStorage.setItem('eduverse',JSON.stringify(notes));showNotes()}
+function showNotes(){let q=document.getElementById('search').value.toLowerCase();document.getElementById('list').innerHTML=notes.filter(n=>n.t.toLowerCase().includes(q)).map(n=>`<div class="card"><b>${n.t}</b>${n.l?`<br><a href="${n.l}" target="_blank">📂 Open</a>`:''}</div>`).join('')}
+showProfile();showNotes();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getDatabase,ref,push,onChildAdded} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {getStorage,ref as sRef,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+const firebaseConfig={apiKey:"AIzaSyCSABjEqvb62KA2QJO40BduVbZ-us5dmm0",authDomain:"dlaregs-eduverse.firebaseapp.com",databaseURL:"https://dlaregs-eduverse-default-rtdb.firebaseio.com",projectId:"dlaregs-eduverse",storageBucket:"dlaregs-eduverse.firebasestorage.app",messagingSenderId:"557818197768",appId:"1:557818197768:web:73d82563ce2f2291e95ebd",measurementId:"G-N1E0BFEV9G"};
+const app=initializeApp(firebaseConfig);const db=getDatabase(app);const storage=getStorage(app);const docsRef=ref(db,"docs");const groupRef=ref(db,"groupChat");const membersRef=ref(db,"members");
+window.pushMember=(m)=>{let exists=cloudMembers.find(x=>x.username===m.username||x.phone===m.phone);if(exists) return;push(membersRef,m)};
+onChildAdded(membersRef,(s)=>{const m=s.val();if(!cloudMembers.find(x=>x.username===m.username)) cloudMembers.push(m);renderMembers()});
+onChildAdded(docsRef,(s)=>{const d=s.val();let l=document.getElementById("docList");if(l.innerHTML.includes("Loading")) l.innerHTML="";l.innerHTML+=`<div class="docCard"><b>${d.title}</b><br><a href="${d.url}" target="_blank">📥 Download / View</a></div>`});
+onChildAdded(groupRef,(s)=>{const m=s.val();let b=document.getElementById("groupBox");if(b.innerHTML.includes("No messages")) b.innerHTML="";let isMe=m.user===(localStorage.getItem('edu_user')||'');b.innerHTML+=`<div class="msg ${isMe?'me':''}"><b>${m.from} ${m.user||''}</b><br>${m.text}</div>`;b.scrollTop=b.scrollHeight});
+window.uploadDoc=async()=>{if(document.getElementById("docPw").value!=="Dlareg123") return alert("Wrong admin password!");let f=document.getElementById("docFile").files[0];let t=document.getElementById("docTitle").value||(f&&f.name);if(!f) return alert("Choose a file first");document.getElementById("docStatus").innerText="Uploading...";let r=sRef(storage,"docs/"+Date.now()+"_"+f.name);await uploadBytes(r,f);let url=await getDownloadURL(r);push(docsRef,{title:t,url:url});document.getElementById("docStatus").innerText="✅ Uploaded!"};
+window.sendGroupMsg=()=>{let t=document.getElementById("groupInput").value;if(!t) return;if(!localStorage.getItem('edu_me')) return alert('Login first on Home tab!');push(groupRef,{from:localStorage.getItem('edu_me'),user:localStorage.getItem('edu_user'),text:t});document.getElementById("groupInput").value=''};
+</script></body></html>
