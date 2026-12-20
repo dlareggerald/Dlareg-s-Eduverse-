@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Docs - Eduverse</title><style>body{font-family:sans-serif;background:#0f172a;color:white;padding:15px} input,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:none} button{background:#2563eb;color:white;font-weight:bold} .card{background:#1e293b;padding:12px;border-radius:10px;margin:8px 0} a{color:#38bdf8}</style></head><body>
+<h2>📄 Eduverse Docs</h2>
+<div style="background:#1e293b;padding:12px;border-radius:10px">
+<h3>🔐 Admin Upload</h3>
+<input id="pw" type="password" placeholder="Admin Password">
+<input id="title" placeholder="Doc Title e.g. Math Notes Term 1">
+<input id="file" type="file">
+<button onclick="upload()">Upload Doc ⬆️</button><p id="status"></p>
+</div>
+<h3>All Docs</h3><div id="list">Loading...</div>
+<p><a href="index.html" style="color:#38bdf8">← Back Home</a></p>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getDatabase,ref,push,onChildAdded} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {getStorage,ref as sRef,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyCSABjEqvb62KA2QJO40BduVbZ-us5dmm0",
+  authDomain: "dlaregs-eduverse.firebaseapp.com",
+  databaseURL: "https://dlaregs-eduverse-default-rtdb.firebaseio.com",
+  projectId: "dlaregs-eduverse",
+  storageBucket: "dlaregs-eduverse.firebasestorage.app",
+  messagingSenderId: "557818197768",
+  appId: "1:557818197768:web:73d82563ce2f2291e95ebd",
+  measurementId: "G-N1E0BFEV9G"
+};
+const app=initializeApp(firebaseConfig); const db=getDatabase(app); const storage=getStorage(app);
+const docsRef=ref(db,"docs");
+onChildAdded(docsRef,(s)=>{const d=s.val(); let l=document.getElementById("list"); if(l.innerHTML.includes("Loading")) l.innerHTML=""; l.innerHTML+=`<div class="card"><b>${d.title}</b><br><a href="${d.url}" target="_blank">📥 Download / View</a></div>`});
+window.upload=async()=>{
+if(document.getElementById("pw").value!=="Dlareg123") return alert("Wrong admin password!");
+let f=document.getElementById("file").files[0]; let t=document.getElementById("title").value||f.name;
+if(!f) return alert("Choose a file first");
+document.getElementById("status").innerText="Uploading... please wait";
+let r=sRef(storage,"docs/"+Date.now()+"_"+f.name); await uploadBytes(r,f); let url=await getDownloadURL(r);
+push(docsRef,{title:t,url:url}); document.getElementById("status").innerText="✅ Uploaded! Everyone can see it now.";
+}
+</script></body></html>
