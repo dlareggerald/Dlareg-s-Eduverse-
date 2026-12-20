@@ -1,0 +1,9 @@
+
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Members - Eduverse</title><style>body{font-family:sans-serif;background:#0f172a;color:white;padding:15px} .card{background:#1e293b;padding:12px;border-radius:10px;margin:8px 0} a{color:#38bdf8}</style></head><body>
+<h2>👥 Dlareg's Eduverse Members</h2>
+<div id="list"></div>
+<p><a href="index.html">← Back Home</a> | <a href="admin.html">Admin Login</a></p>
+<script>
+let m = JSON.parse(localStorage.getItem('eduverse_members')||'[{"name":"Gerald","role":"Founder 👑"}]');
+document.getElementById('list').innerHTML = m.map(x=>`<div class="card"><b>${x.name}</b><br><small>${x.role}</small></div>`).join('') || '<p>No members yet.</p>';
+</script></body></html>
