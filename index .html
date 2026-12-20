@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dlareg's Eduverse</title>
+<style>
+body{font-family:Arial;background:#f0f4ff;margin:0;padding:12px}
+h1{text-align:center;color:#4a00e0}
+.card{background:white;padding:14px;border-radius:15px;margin-bottom:12px;box-shadow:0 2px 10px #ddd}
+input{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:10px}
+button{background:#4a00e0;color:white;border:none;padding:11px;width:100%;border-radius:10px;font-weight:bold;margin:4px 0}
+.member{background:#fff;padding:10px;border-radius:12px;margin:6px 0;display:flex;justify-content:space-between}
+.msg{background:#e8e0ff;padding:8px 10px;border-radius:12px;margin:6px 0;max-width:85%}
+.me{background:#d1c4ff;margin-left:auto;text-align:right}
+.chatbox{height:280px;overflow-y:auto;background:#f9f9ff;padding:8px;border-radius:12px}
+.emoji{font-size:26px;cursor:pointer;padding:6px;display:inline-block}
+.emojiBox{display:none;background:#fff;border:1px solid #ddd;border-radius:12px;padding:8px;max-height:180px;overflow-y:auto}
+video{width:100%;border-radius:15px;background:black}
+</style>
+</head>
+<body>
+<h1>📚 Dlareg's Eduverse</h1>
+
+<div class="card">
+<h3>👤 My Inbox</h3>
+<input id="myName" placeholder="Your Name">
+<button onclick="saveMe()">✅ Save My Profile / Open My Inbox</button>
+<p id="meInfo"></p>
+</div>
+
+<div class="card">
+<h3>👥 Members - Tap to Chat</h3>
+<input id="newMember" placeholder="Add Member Name">
+<button onclick="addMember()">+ Add Member</button>
+<div id="members"></div>
+</div>
+
+<div class="card" id="chatCard" style="display:none">
+<h3 id="chatWith">💬 Chat</h3>
+<div class="chatbox" id="chatBox"></div>
+
+<!-- EMOJI + STICKER BUTTONS -->
+<button onclick="toggleEmoji()" style="background:#ff9800">😀 Emojis & Stickers - Tap to Open</button>
+<div id="emojiBox" class="emojiBox">
+<b>😀 Emojis:</b><br>
+<span class="emoji" onclick="addEmoji('😂')">😂</span><span class="emoji" onclick="addEmoji('😍')">😍</span><span class="emoji" onclick="addEmoji('😭')">😭</span><span class="emoji" onclick="addEmoji('😡')">😡</span><span class="emoji" onclick="addEmoji('😎')">😎</span><span class="emoji" onclick="addEmoji('🥰')">🥰</span><span class="emoji" onclick="addEmoji('🤔')">🤔</span><span class="emoji" onclick="addEmoji('😴')">😴</span><span class="emoji" onclick="addEmoji('🤣')">🤣</span><span class="emoji" onclick="addEmoji('😇')">😇</span><span class="emoji" onclick="addEmoji('😜')">😜</span><span class="emoji" onclick="addEmoji('🥳')">🥳</span>
+<br><b>❤️ Hearts:</b><br>
+<span class="emoji" onclick="addEmoji('❤️')">❤️</span><span class="emoji" onclick="addEmoji('💔')">💔</span><span class="emoji" onclick="addEmoji('💖')">💖</span><span class="emoji" onclick="addEmoji('💯')">💯</span><span class="emoji" onclick="addEmoji('🔥')">🔥</span><span class="emoji" onclick="addEmoji('⭐')">⭐</span>
+<br><b>📚 School:</b><br>
+<span class="emoji" onclick="addEmoji('📚')">📚</span><span class="emoji" onclick="addEmoji('✏️')">✏️</span><span class="emoji" onclick="addEmoji('📝')">📝</span><span class="emoji" onclick="addEmoji('🎓')">🎓</span><span class="emoji" onclick="addEmoji('💡')">💡</span><span class="emoji" onclick="addEmoji('🏆')">🏆</span>
+<br><b>🎉 Fun / Stickers:</b><br>
+<span class="emoji" onclick="sendSticker('🎉')">🎉</span><span class="emoji" onclick="sendSticker('👍')">👍</span><span class="emoji" onclick="sendSticker('🙏')">🙏</span><span class="emoji" onclick="sendSticker('👏')">👏</span><span class="emoji" onclick="sendSticker('🐶')">🐶</span><span class="emoji" onclick="sendSticker('🐱')">🐱</span><span class="emoji" onclick="sendSticker('⚽')">⚽</span><span class="emoji" onclick="sendSticker('🎮')">🎮</span>
+</div>
+
+<input id="msgInput" placeholder="Type message... 😀">
+<button onclick="sendMsg()">Send Message</button>
+<label>📸 Send Photo <input type="file" accept="image/*" onchange="sendPhoto(event)"></label>
+<button onclick="startAudio()" style="background:#00c853">🎤 Record Audio Note</button>
+<button onclick="stopAudio()" style="background:#ff3d00">⏹ Stop & Send Audio</button>
+</div>
+
+<div class="card">
+<h3>🎥 Video Class</h3>
+<video id="myVideo" autoplay muted playsinline></video>
+<button onclick="startCamera()">📷 ON Camera + Mic</button>
+<input id="roomName" value="Dlaregs-Eduverse-Class">
+<button onclick="joinCall()">🎥 Join Video Call</button>
+<div id="jitsiBox" style="height:350px;display:none"></div>
+</div>
+
+<div class="card"><h3>📝 Add Note</h3><input id="title" placeholder="Title"><input id="link" placeholder="Drive Link for BIG files"><button onclick="addNote()">Add Note</button></div>
+<input id="search" placeholder="🔍 Search notes..." onkeyup="showNotes()"><div id="list"></div>
+
+<script src="https://meet.jit.si/external_api.js"></script>
+<script>
+let me=localStorage.getItem('edu_me')||''; let members=JSON.parse(localStorage.getItem('edu_members')||'["Dlareg","Teacher"]'); let currentChat=''; let chats=JSON.parse(localStorage.getItem('edu_chats')||'{}'); let recorder=null,audioChunks=[];
+function saveMe(){ me=document.getElementById('myName').value; if(!me) return alert('Write name'); localStorage.setItem('edu_me',me); document.getElementById('meInfo').innerText='✅ Logged in as: '+me; showMembers(); }
+function addMember(){ let n=document.getElementById('newMember').value; if(!n) return; members.push(n); localStorage.setItem('edu_members',JSON.stringify(members)); showMembers(); }
+function showMembers(){ document.getElementById('members').innerHTML=members.map(m=>`<div class="member"><b>${m}</b><button onclick="openChat('${m}')" style="width:auto;padding:6px 12px">Chat →</button></div>`).join(''); }
+function chatKey(a,b){ return [a,b].sort().join('_'); }
+function openChat(o){ if(!me) return alert('Save profile first!'); currentChat=o; document.getElementById('chatCard').style.display='block'; document.getElementById('chatWith').innerText='💬 Chat with '+o; showChat(); }
+function showChat(){ let a=chats[chatKey(me,currentChat)]||[]; document.getElementById('chatBox').innerHTML=a.map(m=>`<div class="msg ${m.from==me?'me':''}"><b>${m.from}</b><br>${m.text||''}${m.img?`<br><img src="${m.img}" style="width:100%;border-radius:10px">`:''}${m.audio?`<br><audio controls src="${m.audio}"></audio>`:''}</div>`).join('')||'No messages yet'; }
+function saveChat(m){ let k=chatKey(me,currentChat); chats[k]=chats[k]||[]; chats[k].push(m); localStorage.setItem('edu_chats',JSON.stringify(chats)); showChat(); }
+function sendMsg(){ let t=document.getElementById('msgInput').value; if(!t) return; saveChat({from:me,text:t}); document.getElementById('msgInput').value=''; }
+function toggleEmoji(){ let b=document.getElementById('emojiBox'); b.style.display=b.style.display=='block'?'none':'block'; }
+function addEmoji(e){ document.getElementById('msgInput').value+=e; document.getElementById('msgInput').focus(); }
+function sendSticker(s){ saveChat({from:me,text:'<span style="font-size:40px">'+s+'</span>'}); }
+function sendPhoto(e){ let r=new FileReader(); r.onload=()=>saveChat({from:me,img:r.result}); r.readAsDataURL(e.target.files[0]); }
+async function startCamera(){ try{ let s=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); document.getElementById('myVideo').srcObject=s; }catch(e){ alert('Allow Camera + Mic!'); } }
+function joinCall(){ let room=document.getElementById('roomName').value; document.getElementById('jitsiBox').style.display='block'; new JitsiMeetExternalAPI('meet.jit.si',{roomName:room,parentNode:document.getElementById('jitsiBox'),width:'100%',height:350}); }
+async function startAudio(){ let s=await navigator.mediaDevices.getUserMedia({audio:true}); recorder=new MediaRecorder(s); audioChunks=[]; recorder.ondataavailable=e=>audioChunks.push(e.data); recorder.onstop=()=>{ let b=new Blob(audioChunks,{type:'audio/webm'}); saveChat({from:me,audio:URL.createObjectURL(b),text:'🎤 Audio Note'}); }; recorder.start(); alert('Recording...'); }
+function stopAudio(){ if(recorder) recorder.stop(); }
+let notes=JSON.parse(localStorage.getItem('eduverse')||'[]');
+function addNote(){ let t=document.getElementById('title').value; let l=document.getElementById('link').value; if(!t) return; notes.unshift({t,l}); localStorage.setItem('eduverse',JSON.stringify(notes)); showNotes(); }
+function showNotes(){ let q=document.getElementById('search').value.toLowerCase(); document.getElementById('list').innerHTML=notes.filter(n=>n.t.toLowerCase().includes(q)).map(n=>`<div class="card"><b>${n.t}</b>${n.l?`<br><a href="${n.l}" target="_blank">📂 Open</a>`:''}</div>`).join(''); }
+if(me){ document.getElementById('myName').value=me; document.getElementById('meInfo').innerText='✅ Logged in as: '+me; }
+showMembers(); showNotes();
+</script>
+</body>
+</html>
